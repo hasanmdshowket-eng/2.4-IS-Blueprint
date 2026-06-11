@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE BLUEPRINT: Activity 1.3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Add html2pdf library for report generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        /* Base styles focusing on Times New Roman as requested */
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+        
+        :root {
+            --primary-blue: #0f172a; /* Deep Navy */
+            --secondary-blue: #1d4ed8; /* Royal Blue */
+            --light-blue: #eff6ff;
+            --accent-gold: #fbbf24;
+        }
+
+        body {
+            /* Force Times New Roman, falling back to Sarabun for Thai readability, then generic serif */
+            font-family: 'Times New Roman', 'Sarabun', Times, serif;
+            background-color: #e2e8f0;
+            /* Subtle blueprint grid background for the body */
+            background-image: 
+                linear-gradient(#cbd5e1 1px, transparent 1px),
+                linear-gradient(90deg, #cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .paper-container {
+            background-color: #ffffff;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        /* Stylized Inputs that look like printable lines */
+        .line-input {
+            border: none;
+            border-bottom: 2px dashed #93c5fd;
+            background: transparent;
+            width: 100%;
+            padding: 4px 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--secondary-blue);
+            transition: all 0.3s ease;
+        }
+        
+        .line-input:focus {
+            outline: none;
+            border-bottom: 2px solid var(--secondary-blue);
+            background-color: var(--light-blue);
+        }
+
+        .textarea-input {
+            border: 2px dashed #93c5fd;
+            border-radius: 8px;
+            background: transparent;
+            width: 100%;
+            padding: 12px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            color: var(--secondary-blue);
+            transition: all 0.3s ease;
+        }
+
+        .textarea-input:focus {
+            outline: none;
+            border: 2px solid var(--secondary-blue);
+            background-color: var(--light-blue);
+        }
+
+        /* Checkbox styling */
+        .custom-checkbox {
+            appearance: none;
+            background-color: #fff;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.25em;
+            height: 1.25em;
+            border: 2px solid #94a3b8;
+            border-radius: 0.25em;
+            display: inline-grid;
+            place-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .custom-checkbox::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em white;
+            background-color: white;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        .custom-checkbox:checked {
+            background-color: var(--secondary-blue);
+            border-color: var(--secondary-blue);
+        }
+
+        .custom-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        /* Section Titles */
+        .section-title {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--accent-gold);
+            border-radius: 2px;
+        }
+
+        /* Print Media Queries */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .paper-container {
+                box-shadow: none;
+                margin: 0;
+                padding: 0;
+                border: none;
+            }
+            .line-input, .textarea-input {
+                border-color: #ccc;
+                color: black;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="py-10 px-4 sm:px-6 lg:px-8">
+
+    <!-- Action Bar (Hidden on print/PDF) -->
+    <div class="max-w-5xl mx-auto mb-6 flex flex-col sm:flex-row justify-between items-center gap-4 no-print">
+        <div class="text-sm font-semibold text-blue-800 bg-blue-100 px-4 py-3 rounded-lg border border-blue-200 shadow-sm w-full sm:w-auto">
+            <i class="fas fa-info-circle text-blue-600 mr-2"></i> กรอกข้อมูลให้ครบถ้วน จากนั้นกด <b>Submit</b> เพื่อสร้างรายงาน (Fill out the blueprint, then submit to generate report).
+        </div>
+        <div class="flex gap-3 w-full sm:w-auto justify-end">
+            <button onclick="window.print()" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-4 rounded-lg shadow transition flex items-center gap-2">
+                <i class="fas fa-print"></i> Print
+            </button>
+            <button id="submitBtn" onclick="submitToSystem()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-6 rounded-lg shadow-lg flex items-center gap-2 transition transform hover:scale-105 ring-4 ring-green-100">
+                <i class="fas fa-cloud-upload-alt"></i> Submit & Download Report
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Paper Container (Target for PDF Generation) -->
+    <div id="report-content" class="paper-container max-w-5xl mx-auto rounded-xl overflow-hidden border-t-8 border-blue-900 bg-white">
+        
+        <!-- HEADER SECTION -->
+        <header class="bg-slate-900 text-white p-8 relative overflow-hidden">
+            <!-- Decorative background elements -->
+            <div class="absolute top-0 right-0 opacity-10">
+                <i class="fas fa-drafting-compass text-9xl -mt-4 -mr-4"></i>
+            </div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center relative z-10 gap-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center p-1 border-2 border-yellow-400">
+                        <img src="https://upload.wikimedia.org/wikipedia/th/thumb/f/f6/Chalermkwansatree_School_logo.png/150px-Chalermkwansatree_School_logo.png" alt="School Logo" class="w-full h-full object-contain" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMWQ0ZWQ4IiBzdHJva2Utd2lkdGg9IjQiLz48dGV4dCB4PSI1MCIgeT0iNTAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSI0MCIgZmlsbD0iIzFkNGVkOCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNTPC90ZXh0Pjwvc3ZnPg=='">
+                    </div>
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-bold tracking-wider text-yellow-400 uppercase">World Class</h1>
+                        <h2 class="text-lg md:text-xl font-semibold">โรงเรียนเฉลิมขวัญสตรี</h2>
+                        <h3 class="text-sm md:text-md text-blue-200">Chalermkwansatree School</h3>
+                    </div>
+                </div>
+                
+                <div class="text-right flex flex-col items-end">
+                    <div class="bg-blue-800 px-4 py-2 rounded-lg border border-blue-600 shadow-inner inline-block text-center">
+                        <h1 class="text-3xl md:text-4xl font-extrabold text-white tracking-widest font-serif">THE BLUEPRINT</h1>
+                        <p class="text-yellow-300 font-semibold text-sm">ใบกิจกรรมที่ 1.3 / Activity Sheet 1.3</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Details Info Bar -->
+            <div class="mt-6 pt-4 border-t border-blue-700 grid grid-cols-1 md:grid-cols-2 gap-2 text-sm text-blue-100">
+                <div><i class="fas fa-book mr-2 text-yellow-400"></i> หน่วยการเรียนรู้ที่ 1 จุดประกายความคิด (Learning Unit 1: Sparking Ideas)</div>
+                <div><i class="fas fa-graduation-cap mr-2 text-yellow-400"></i> ระดับชั้นมัธยมศึกษาปีที่ 2 (Grade 8)</div>
+                <div class="md:col-span-2"><i class="fas fa-microscope mr-2 text-yellow-400"></i> รายวิชา การศึกษาค้นคว้าและสร้างองค์ความรู้ : IS1 (120201) / Independent Study 1</div>
+            </div>
+        </header>
+
+        <!-- STUDENT GROUP INFO -->
+        <div class="bg-blue-50 p-6 border-b border-blue-200 flex flex-col md:flex-row gap-6 justify-between items-center">
+            <div class="flex items-center gap-3 font-bold text-blue-900 w-full md:w-1/3">
+                <i class="fas fa-users text-2xl text-blue-600"></i>
+                <div class="w-full">
+                    <label class="block text-xs uppercase tracking-wider">กลุ่มที่ / Group No.</label>
+                    <input type="text" id="groupNo" class="line-input text-lg font-bold" placeholder="ระบุหมายเลขกลุ่ม...">
+                </div>
+            </div>
+            <div class="w-full md:w-2/3">
+                <label class="block text-xs uppercase tracking-wider text-blue-900 font-bold">ชื่อกลุ่ม / Group Name</label>
+                <input type="text" id="groupName" class="line-input text-lg font-bold" placeholder="ตั้งชื่อกลุ่มสุดเท่ของคุณที่นี่...">
+            </div>
+        </div>
+
+        <div class="p-8 space-y-10">
+
+            <!-- SECTION 1 -->
+            <section class="bg-white rounded-xl shadow-sm border border-blue-100 p-6 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-blue-600"></div>
+                <h3 class="text-2xl font-bold text-blue-900 section-title">
+                    <span class="bg-blue-900 text-white w-8 h-8 inline-flex items-center justify-center rounded-full text-lg mr-2">1</span>
+                    ชื่อเรื่องสุดปัง <span class="text-blue-500 text-lg font-normal">/ Catchy Title</span>
+                </h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                    <div>
+                        <label class="font-bold text-gray-700 flex items-center gap-2 mb-2"><img src="https://cdn-icons-png.flaticon.com/512/197/197561.png" class="w-5 h-5" alt="TH"> ชื่อเรื่อง (ภาษาไทย)</label>
+                        <textarea class="textarea-input text-lg" placeholder="ระบุชื่อเรื่องภาษาไทย..."></textarea>
+                    </div>
+                    <div>
+                        <label class="font-bold text-gray-700 flex items-center gap-2 mb-2"><img src="https://cdn-icons-png.flaticon.com/512/197/197374.png" class="w-5 h-5" alt="EN"> Title (English)</label>
+                        <textarea class="textarea-input text-lg" placeholder="Write your English title here..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Group Members Table -->
+                <div class="mt-6">
+                    <table class="w-full text-left border-collapse rounded-lg overflow-hidden border border-blue-200">
+                        <thead>
+                            <tr class="bg-blue-100 text-blue-900">
+                                <th class="border border-blue-200 p-3 font-bold">ชื่อสมาชิกในกลุ่ม (4 คน) <br><span class="text-xs font-normal">Group Members</span></th>
+                                <th class="border border-blue-200 p-3 font-bold w-24 text-center">ชั้น <br><span class="text-xs font-normal">Class</span></th>
+                                <th class="border border-blue-200 p-3 font-bold w-24 text-center">เลขที่ <br><span class="text-xs font-normal">No.</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Member 1 to 4 -->
+                            <tr class="hover:bg-blue-50 transition">
+                                <td class="border border-blue-200 p-2 flex items-center gap-2"><span class="font-bold text-blue-400 w-4">1.</span> <input type="text" class="line-input" placeholder="ชื่อ-นามสกุล..."></td>
+                                <td class="border border-blue-200 p-2"><input type="text" class="line-input text-center" placeholder="ม.2/..."></td>
+                                <td class="border border-blue-200 p-2"><input type="text" class="line-input text-center" placeholder="..."></td>
+                            </tr>
+                            <tr class="hover:bg-blue-50 transition bg-slate-50">
+                                <td class="border border-blue-200 p-2 flex items-center gap-2"><span class="font-bold text-blue-400 w-4">2.</span> <input type="text" class="line-input" placeholder="ชื่อ-นามสกุล..."></td>
+                                <td class="border border-blue-200 p-2"><input type="text" class="line-input text-center" placeholder="ม.2/..."></td>
+                                <td class="border border-blue-200 p-2"><input type="text" class="line-input text-center" placeholder="..."></td>
+                            </tr>
+                            <tr class="hover:bg-blue-50 transition">
+                                <td class="border border-blue-200 p-2 flex items-center gap-2"><span class="font-bold text-blue-400 w-4">3.</span> <input type="text" class="line-input" placeholder="ชื่อ-นามสกุล..."></td>
+                                <td class="border border-blue-200 p-2"><input type="text" class="line-input text-center" placeholder="ม.2/..."></td>
+                                <td class="border border-blue-200 p-2"><input type="text" class="line-input text-center" placeholder="..."></td>
+                            </tr>
+                            <tr class="hover:bg-blue-50 transition bg-slate-50">
+                                <td class="border border-blue-200 p-2 flex items-center gap-2"><span class="font-bold text-blue-400 w-4">4.</span> <input type="text" class="line-input" placeholder="ชื่อ-นามสกุล..."></td>
+                                <td class="border border-blue-200 p-2"><input type="text" class="line-input text-center" placeholder="ม.2/..."></td>
+                                <td class="border border-blue-200 p-2"><input type="text" class="line-input text-center" placeholder="..."></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 2 -->
+            <section class="bg-white rounded-xl shadow-sm border border-blue-100 p-6 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-2 h-full bg-indigo-500"></div>
+                <h3 class="text-2xl font-bold text-blue-900 section-title">
+                    <span class="bg-indigo-500 text-white w-8 h-8 inline-flex items-center justify-center rounded-full text-lg mr-2">2</span>
+                    เป้าหมายของภารกิจ <span class="text-indigo-400 text-lg font-normal">/ Mission Goals</span>
+                </h3>
+                
+                <div class="mt-4">
+                    <p class="font-bold text-gray-700 mb-3">ภารกิจนี้มีวัตถุประสงค์เพื่อ <span class="text-sm font-normal text-gray-500">(เลือกได้มากกว่า 1 ข้อ / Select multiple if applicable)</span></p>
+                    <div class="flex flex-wrap gap-6 p-4 bg-indigo-50 rounded-lg border border-indigo-100">
+                        <label class="flex items-center gap-2 cursor-pointer font-medium hover:text-indigo-700 transition">
+                            <input type="checkbox" class="custom-checkbox"> ศึกษา <span class="text-sm text-gray-500">(Study)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer font-medium hover:text-indigo-700 transition">
+                            <input type="checkbox" class="custom-checkbox"> พัฒนา <span class="text-sm text-gray-500">(Develop)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer font-medium hover:text-indigo-700 transition">
+                            <input type="checkbox" class="custom-checkbox"> สร้าง <span class="text-sm text-gray-500">(Create)</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer font-medium hover:text-indigo-700 transition w-full sm:w-auto mt-2 sm:mt-0">
+                            <input type="checkbox" class="custom-checkbox"> อื่นๆ <span class="text-sm text-gray-500">(Others):</span>
+                            <input type="text" class="line-input ml-2 w-48" placeholder="ระบุ...">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <label class="font-bold text-gray-700 flex items-center gap-2 mb-2"><i class="fas fa-align-left text-indigo-400"></i> รายละเอียด / Details <span class="text-sm font-normal text-gray-500">(บอกวัตถุประสงค์ของการศึกษา เพื่อศึกษา/พัฒนา/สร้าง)</span></label>
+                    <textarea class="textarea-input h-32" placeholder="อธิบายเป้าหมายของโครงงานอย่างละเอียด... (Explain your project goals in detail...)"></textarea>
+                </div>
+            </section>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- SECTION 3 (Takes 1 column on large screens) -->
+                <section class="bg-white rounded-xl shadow-sm border border-blue-100 p-6 relative overflow-hidden lg:col-span-1">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-cyan-500"></div>
+                    <h3 class="text-2xl font-bold text-blue-900 section-title">
+                        <span class="bg-cyan-500 text-white w-8 h-8 inline-flex items-center justify-center rounded-full text-lg mr-2">3</span>
+                        กลุ่มเป้าหมาย <br><span class="text-cyan-600 text-lg font-normal">/ Target Group</span>
+                    </h3>
+                    
+                    <div class="space-y-6 mt-4">
+                        <div>
+                            <label class="font-bold text-gray-700 block mb-2"><i class="fas fa-users-viewfinder text-cyan-500"></i> กลุ่มเป้าหมายคือใคร <br><span class="text-sm font-normal text-gray-500">(Who is the target group?)</span></label>
+                            <textarea class="textarea-input min-h-[60px]" placeholder="เช่น นักเรียนชั้นม.2..."></textarea>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label class="font-bold text-gray-700 whitespace-nowrap"><i class="fas fa-hashtag text-cyan-500"></i> จำนวน <span class="text-sm font-normal text-gray-500">(Amount)</span>:</label>
+                            <input type="text" class="line-input text-center w-24" placeholder="...">
+                            <span class="font-bold text-gray-700">คน <span class="text-sm font-normal text-gray-500">(people)</span></span>
+                        </div>
+                        <div>
+                            <label class="font-bold text-gray-700 block mb-2"><i class="fas fa-map-marker-alt text-cyan-500"></i> สถานที่เก็บข้อมูล <br><span class="text-sm font-normal text-gray-500">(Data collection location)</span></label>
+                            <textarea class="textarea-input min-h-[60px]" placeholder="เช่น โรงเรียนเฉลิมขวัญสตรี..."></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 4 (Takes 2 columns on large screens) -->
+                <section class="bg-white rounded-xl shadow-sm border border-blue-100 p-6 relative overflow-hidden lg:col-span-2">
+                    <div class="absolute top-0 left-0 w-2 h-full bg-teal-500"></div>
+                    <h3 class="text-2xl font-bold text-blue-900 section-title">
+                        <span class="bg-teal-500 text-white w-8 h-8 inline-flex items-center justify-center rounded-full text-lg mr-2">4</span>
+                        วางแผนการทำภารกิจ <span class="text-teal-600 text-lg font-normal">/ Mission Planning</span>
+                    </h3>
+                    
+                    <div class="space-y-6 mt-4">
+                        <!-- 4.1 -->
+                        <div>
+                            <label class="font-bold text-gray-700 block mb-3 text-lg border-b border-gray-200 pb-2"><span class="text-teal-600">4.1</span> ต้องสืบค้นข้อมูลเรื่องอะไรบ้าง <span class="text-sm font-normal text-gray-500">(What info needs to be researched?)</span></label>
+                            <div class="space-y-3 pl-2">
+                                <div class="flex items-center gap-3"><span class="font-bold text-teal-500 bg-teal-50 w-6 h-6 flex items-center justify-center rounded-full">1</span> <input type="text" class="line-input flex-1" placeholder="หัวข้อที่ 1..."></div>
+                                <div class="flex items-center gap-3"><span class="font-bold text-teal-500 bg-teal-50 w-6 h-6 flex items-center justify-center rounded-full">2</span> <input type="text" class="line-input flex-1" placeholder="หัวข้อที่ 2..."></div>
+                                <div class="flex items-center gap-3"><span class="font-bold text-teal-500 bg-teal-50 w-6 h-6 flex items-center justify-center rounded-full">3</span> <input type="text" class="line-input flex-1" placeholder="หัวข้อที่ 3..."></div>
+                                <div class="flex items-center gap-3"><span class="font-bold text-teal-500 bg-teal-50 w-6 h-6 flex items-center justify-center rounded-full">4</span> <input type="text" class="line-input flex-1" placeholder="หัวข้อที่ 4..."></div>
+                                <div class="flex items-center gap-3"><span class="font-bold text-teal-500 bg-teal-50 w-6 h-6 flex items-center justify-center rounded-full">5</span> <input type="text" class="line-input flex-1" placeholder="หัวข้อที่ 5..."></div>
+                            </div>
+                        </div>
+
+                        <!-- 4.2 -->
+                        <div>
+                            <label class="font-bold text-gray-700 block mb-3 text-lg border-b border-gray-200 pb-2"><span class="text-teal-600">4.2</span> วิธีการดำเนินงาน <span class="text-sm font-normal text-gray-500">(Methodology / Procedures)</span></label>
+                            <textarea class="textarea-input h-32" placeholder="อธิบายขั้นตอนการทำงาน 1, 2, 3... (Explain your steps...)"></textarea>
+                        </div>
+
+                        <!-- 4.3 -->
+                        <div>
+                            <label class="font-bold text-gray-700 block mb-3 text-lg border-b border-gray-200 pb-2">
+                                <span class="text-teal-600">4.3</span> เครื่องมือที่ใช้ในการดำเนินงาน <span class="text-sm font-normal text-gray-500">(Tools Used)</span>
+                                <span class="block text-sm font-normal text-gray-500 mt-1">(เลือกได้มากกว่า 1 ข้อ / Select multiple)</span>
+                            </label>
+                            
+                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 bg-teal-50 p-4 rounded-lg border border-teal-100">
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-teal-700 transition">
+                                    <input type="checkbox" class="custom-checkbox"> <span>แบบสอบถาม <br><span class="text-xs text-gray-500">Questionnaire</span></span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-teal-700 transition">
+                                    <input type="checkbox" class="custom-checkbox"> <span>หนังสือ / เอกสาร <br><span class="text-xs text-gray-500">Books/Docs</span></span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-teal-700 transition">
+                                    <input type="checkbox" class="custom-checkbox"> <span>แบบสัมภาษณ์ <br><span class="text-xs text-gray-500">Interview</span></span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-teal-700 transition">
+                                    <input type="checkbox" class="custom-checkbox"> <span>เว็บไซต์ <br><span class="text-xs text-gray-500">Website</span></span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-teal-700 transition">
+                                    <input type="checkbox" class="custom-checkbox"> <span>Google Forms <br><span class="text-xs text-gray-500">Online Forms</span></span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer hover:text-teal-700 transition">
+                                    <input type="checkbox" class="custom-checkbox mt-1 self-start"> 
+                                    <div class="flex-1">
+                                        <span>อื่น ๆ <span class="text-xs text-gray-500">Others</span></span>
+                                        <input type="text" class="line-input mt-1 !py-0 !border-teal-300 w-full" placeholder="ระบุ...">
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- SECTION 5 -->
+            <section class="bg-blue-900 rounded-xl shadow-lg border border-blue-800 p-1 lg:p-6 relative overflow-hidden text-white">
+                <div class="bg-white/10 rounded-lg p-6 backdrop-blur-sm">
+                    <h3 class="text-2xl font-bold text-yellow-400 mb-6 flex items-center gap-3">
+                        <span class="bg-yellow-400 text-blue-900 w-10 h-10 inline-flex items-center justify-center rounded-full text-xl shadow-lg">5</span>
+                        ผลลัพธ์สุดท้ายที่อยากเห็น <span class="text-blue-200 text-lg font-normal ml-2">/ Desired Final Outcomes</span>
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Card 1 -->
+                        <div class="bg-white/95 rounded-lg p-5 shadow text-blue-900 border-t-4 border-yellow-400 transform hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-center mb-3">
+                                <div class="bg-blue-100 p-3 rounded-full text-blue-600"><i class="fas fa-chalkboard-teacher text-2xl"></i></div>
+                            </div>
+                            <label class="font-bold text-center block mb-3 text-lg leading-tight">ห้องเรียนของเรา<br>จะดีขึ้นอย่างไร?<br><span class="text-xs text-gray-500 font-normal">How will our classroom improve?</span></label>
+                            <textarea class="textarea-input bg-white !border-gray-300 min-h-[120px]" placeholder="อธิบาย..."></textarea>
+                        </div>
+
+                        <!-- Card 2 -->
+                        <div class="bg-white/95 rounded-lg p-5 shadow text-blue-900 border-t-4 border-yellow-400 transform hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-center mb-3">
+                                <div class="bg-blue-100 p-3 rounded-full text-blue-600"><i class="fas fa-school text-2xl"></i></div>
+                            </div>
+                            <label class="font-bold text-center block mb-3 text-lg leading-tight">โรงเรียนของเรา<br>จะดีขึ้นอย่างไร?<br><span class="text-xs text-gray-500 font-normal">How will our school improve?</span></label>
+                            <textarea class="textarea-input bg-white !border-gray-300 min-h-[120px]" placeholder="อธิบาย..."></textarea>
+                        </div>
+
+                        <!-- Card 3 -->
+                        <div class="bg-white/95 rounded-lg p-5 shadow text-blue-900 border-t-4 border-yellow-400 transform hover:-translate-y-1 transition duration-300">
+                            <div class="flex justify-center mb-3">
+                                <div class="bg-blue-100 p-3 rounded-full text-blue-600"><i class="fas fa-city text-2xl"></i></div>
+                            </div>
+                            <label class="font-bold text-center block mb-3 text-lg leading-tight">ชุมชนของเรา<br>จะดีขึ้นอย่างไร?<br><span class="text-xs text-gray-500 font-normal">How will our community improve?</span></label>
+                            <textarea class="textarea-input bg-white !border-gray-300 min-h-[120px]" placeholder="อธิบาย..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- REFLECTION CORNER -->
+            <section class="mt-8 mb-4 border-2 border-dashed border-amber-400 bg-amber-50 rounded-2xl p-6 relative">
+                <div class="absolute -top-5 left-8 bg-amber-400 text-amber-900 font-bold px-6 py-2 rounded-full shadow-md flex items-center gap-2">
+                    <i class="fas fa-lightbulb"></i> Reflection Corner
+                </div>
+                
+                <div class="mt-4 pt-2">
+                    <label class="font-bold text-amber-900 text-lg flex flex-col md:flex-row md:items-center gap-2">
+                        <span>สิ่งที่ทีมของเราคาดหวังมากที่สุดจากภารกิจนี้คือ...</span>
+                        <span class="text-sm font-normal text-amber-700">(What our team expects the most from this mission is...)</span>
+                    </label>
+                    <textarea class="textarea-input mt-3 !border-amber-300 !bg-white focus:!border-amber-500 h-24" placeholder="พิมพ์ความคาดหวังของทีมที่นี่..."></textarea>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Footer decorative pattern -->
+    <div class="max-w-5xl mx-auto h-4 bg-gradient-to-r from-blue-900 via-blue-600 to-yellow-400 rounded-b-xl opacity-90"></div>
+
+    <!-- System Submission Modal Overlay -->
+    <div id="submissionModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center no-print transition-opacity opacity-0 duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full text-center transform scale-95 transition-transform duration-300" id="modalContent">
+            <div id="modalIcon" class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6 text-blue-600 text-3xl">
+                <i class="fas fa-cloud-upload-alt animate-bounce"></i>
+            </div>
+            <h2 id="modalTitle" class="text-2xl font-bold text-blue-900 mb-2">Submitting to System...</h2>
+            <p id="modalDesc" class="text-slate-600 mb-6">Please wait while we securely process your blueprint data.</p>
+            
+            <div class="w-full bg-slate-200 rounded-full h-3 mb-2 overflow-hidden shadow-inner">
+                <div id="progressBar" class="bg-blue-600 h-3 rounded-full w-0 transition-all duration-500 ease-out relative overflow-hidden">
+                    <div class="absolute inset-0 bg-white/20 w-full flex animate-pulse"></div>
+                </div>
+            </div>
+            <p id="progressText" class="text-sm font-bold text-blue-600 text-right">0%</p>
+        </div>
+    </div>
+
+    <script>
+        // Auto-resize textareas so they print perfectly without scrollbars
+        document.querySelectorAll('textarea').forEach(el => {
+            el.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        });
+
+        // Main submission workflow
+        function submitToSystem() {
+            // Check if essential fields are somewhat filled to encourage completion (Optional but nice UI touch)
+            const gName = document.getElementById('groupName').value.trim();
+            if(!gName) {
+                // Flash the group name input if empty
+                document.getElementById('groupName').parentElement.classList.add('animate-pulse', 'bg-red-50');
+                setTimeout(() => document.getElementById('groupName').parentElement.classList.remove('animate-pulse', 'bg-red-50'), 1500);
+            }
+
+            // Prepare UI Elements
+            const modal = document.getElementById('submissionModal');
+            const modalContent = document.getElementById('modalContent');
+            const modalIcon = document.getElementById('modalIcon');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalDesc = document.getElementById('modalDesc');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            
+            // Show Modal and animate in
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+            }, 10);
+
+            // Stage 1: Simulating Uploading Data
+            setTimeout(() => {
+                progressBar.style.width = '45%';
+                progressText.innerText = '45%';
+                modalTitle.innerText = 'Compiling Report...';
+                modalDesc.innerText = 'Formatting your blueprint into a stylized PDF format.';
+                modalIcon.innerHTML = '<i class="fas fa-file-pdf animate-pulse"></i>';
+                modalIcon.className = "w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-6 text-indigo-600 text-3xl shadow-inner";
+            }, 1500);
+
+            // Stage 2: Triggering html2pdf Generation
+            setTimeout(() => {
+                progressBar.style.width = '85%';
+                progressText.innerText = '85%';
+                modalTitle.innerText = 'Generating PDF...';
+                
+                generatePDFReport();
+            }, 3000);
+        }
+
+        function generatePDFReport() {
+            const element = document.getElementById('report-content');
+            const groupNo = document.getElementById('groupNo').value || 'Unassigned';
+            const groupName = document.getElementById('groupName').value || 'Unnamed_Group';
+            // Clean up group name for filename
+            const cleanGroupName = groupName.replace(/[^a-zA-Z0-9ก-๙]/g, '_'); 
+            const filename = `ScienceProject_Gr${groupNo}_${cleanGroupName}.pdf`;
+
+            // Configuration for html2pdf
+            const opt = {
+                margin:       [0.3, 0], // Slight top/bottom margin for standard a4 print
+                filename:     filename,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true,
+                    letterRendering: true,
+                    scrollY: 0
+                },
+                jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Call html2pdf and handle promise
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Stage 3: Success state updates
+                const progressBar = document.getElementById('progressBar');
+                const progressText = document.getElementById('progressText');
+                const modalIcon = document.getElementById('modalIcon');
+                const modalTitle = document.getElementById('modalTitle');
+                const modalDesc = document.getElementById('modalDesc');
+
+                progressBar.style.width = '100%';
+                progressBar.classList.replace('bg-blue-600', 'bg-green-500');
+                progressText.innerText = '100%';
+                progressText.classList.replace('text-blue-600', 'text-green-600');
+                
+                modalIcon.innerHTML = '<i class="fas fa-check"></i>';
+                modalIcon.className = "w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6 text-green-600 text-4xl shadow-lg transform scale-110 transition-transform";
+                
+                modalTitle.innerText = 'Submission Complete!';
+                modalDesc.innerText = 'Your report has been auto-generated and downloaded successfully.';
+
+                // Hide modal gracefully after showing success message
+                setTimeout(() => {
+                    const modal = document.getElementById('submissionModal');
+                    const modalContent = document.getElementById('modalContent');
+                    
+                    modal.classList.add('opacity-0');
+                    modalContent.classList.add('scale-95');
+                    
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        
+                        // Reset modal state for next potential usage
+                        progressBar.style.width = '0%';
+                        progressBar.classList.replace('bg-green-500', 'bg-blue-600');
+                        progressText.classList.replace('text-green-600', 'text-blue-600');
+                        modalIcon.innerHTML = '<i class="fas fa-cloud-upload-alt animate-bounce"></i>';
+                        modalIcon.className = "w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-6 text-blue-600 text-3xl";
+                        modalTitle.innerText = 'Submitting to System...';
+                        modalDesc.innerText = 'Please wait while we securely process your blueprint data.';
+                    }, 300);
+                }, 3500);
+            });
+        }
+    </script>
+</body>
+</html>
